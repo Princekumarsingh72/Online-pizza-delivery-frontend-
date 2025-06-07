@@ -1,0 +1,19 @@
+.glassmorphism-menu::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 12px;
+  height: 12px;
+  transform: translateY(-52%) rotate(45deg);
+  z-index: 0;
+  overflow: visible;
+  /* border: 2px solid #bfbebe9d; */
+  background: #bfbebe9d;
+}
+.glassmorphism-menu {
+  background: #bfbebe9d;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}

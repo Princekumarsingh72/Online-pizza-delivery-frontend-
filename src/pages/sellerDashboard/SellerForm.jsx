@@ -1,0 +1,167 @@
+import { useState } from "react";
+import Label from "../../common/components/Label";
+import Input from "../../common/components/Input";
+import { sellerProfile } from "../../services/seller";
+import toast from "react-hot-toast";
+import Loader from "../../common/components/Loader";
+import { useNavigate } from "react-router-dom";
+
+const SellerForm = () => {
+  const [sellerData, setSellerData] = useState({
+    business_name: "",
+    business_address: "",
+    tax_id: "",
+    seller_name: "",
+    contact_number: "",
+  });
+  const [message, setMessage] = useState("");
+  const [loader, setLoader] = useState(false);
+  const navigate = useNavigate();
+
+  const sellerHandler = async () => {
+    if (
+      !sellerData?.business_name ||
+      !sellerData?.business_address ||
+      !sellerData?.tax_id ||
+      !sellerData?.seller_name ||
+      !sellerData?.contact_number
+    ) {
+      setMessage("businessName, businessAddress, taxId fields are required!");
+    } else {
+      try {
+        setLoader(true);
+
+        const response = await sellerProfile(sellerData);
+        if (response?.success) {
+          toast.success(response?.message);
+          navigate("/");
+        } else {
+          toast.error(
+            response?.response?.data?.message ||
+              response?.message ||
+              response?.response?.error?.message
+          );
+          setLoader(false);
+        }
+        setLoader(false);
+      } catch (error) {
+        setLoader(false);
+        toast.error("Error:", error);
+      }
+    }
+  };
+
+  const onChangeHandler = (event) => {
+    const { name, value } = event.target;
+
+    setSellerData({ ...sellerData, [name]: value });
+  };
+
+  return (
+    <div className="w-full flex flex-col items-center justify-center mt-20 px-6 m-auto lg:py-0">
+      <div className="w-full bg-white rounded-lg shadow dark:border md:mt-0 sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
+        <div className="p-6 space-y-4 md:space-y-6 sm:p-8">
+          <form className="space-y-2 md:space-y-2">
+            <div className="flex flex-col gap-1 items-start">
+              <Label
+                name="seller_name"
+                className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                title="Your Name"
+              />
+              <Input
+                type="text"
+                name="seller_name"
+                id="seller_name"
+                className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                placeholder="Enter your name"
+                required
+                value={sellerData?.seller_name}
+                onChange={onChangeHandler}
+              />
+            </div>
+            <div className="flex flex-col gap-1 items-start">
+              <Label
+                name="business_name"
+                className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                title="Business name"
+              />
+              <Input
+                type="text"
+                name="business_name"
+                id="business_name"
+                className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                placeholder="Enter business name"
+                required
+                value={sellerData?.business_name}
+                onChange={onChangeHandler}
+              />
+            </div>
+            <div className="flex flex-col gap-1 items-start">
+              <Label
+                name="business_address"
+                className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                title="Business address"
+              />
+              <textarea
+                name="business_address"
+                id="business_address"
+                className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                placeholder="Enter your business address"
+                required
+                value={sellerData?.business_address}
+                onChange={onChangeHandler}
+              />
+            </div>
+            <div className="flex flex-col gap-1 items-start">
+              <Label
+                name="tax_id"
+                className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                title="Tax_ID"
+              />
+              <Input
+                type="text"
+                name="tax_id"
+                id="tax_id"
+                className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                placeholder="Enter tax id"
+                required
+                value={sellerData?.tax_id}
+                onChange={onChangeHandler}
+              />
+            </div>
+            <div className="flex flex-col gap-1 items-start">
+              <Label
+                name="contact_number"
+                className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                title="Contact"
+              />
+              <Input
+                type="tel"
+                name="contact_number"
+                id="contact_number"
+                className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+                placeholder="Enter contact number"
+                required
+                value={sellerData?.contact_number}
+                onChange={onChangeHandler}
+              />
+            </div>
+            <span className="block mb-2 text-sm font-medium text-red-500">
+              {message}
+            </span>
+            <button
+              type="button"
+              className="w-full text-white bg-primary-600 hover:bg-primary-700 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800"
+              onClick={sellerHandler}
+            >
+              Create
+            </button>
+          </form>
+        </div>
+      </div>
+      {loader && <Loader />}
+    </div>
+  );
+};
+
+export default SellerForm;
